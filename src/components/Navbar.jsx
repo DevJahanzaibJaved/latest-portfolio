@@ -1,17 +1,20 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { FiSun, FiMoon, FiMenu, FiX } from 'react-icons/fi'
+import { FiMenu, FiX } from 'react-icons/fi'
+import { scrollToSelector } from '../lib/scroll'
+import Logo from './Logo'
 
 const navLinks = [
-  { label: 'About', href: '#about' },
+  { label: 'Healthcare', href: '#healthcare' },
+  { label: 'AI Agents', href: '#agents' },
+  { label: 'Work', href: '#projects' },
   { label: 'Expertise', href: '#expertise' },
-  { label: 'Services', href: '#services' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'AI & No-Code', href: '#ai' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Process', href: '#process' },
+  { label: 'About', href: '#about' },
 ]
 
-export default function Navbar({ darkMode, toggleDarkMode }) {
+export default function Navbar() {
+  const darkMode = true
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -23,8 +26,7 @@ export default function Navbar({ darkMode, toggleDarkMode }) {
 
   const handleNav = (href) => {
     setMobileOpen(false)
-    const el = document.querySelector(href)
-    if (el) el.scrollIntoView({ behavior: 'smooth' })
+    scrollToSelector(href)
   }
 
   return (
@@ -44,10 +46,9 @@ export default function Navbar({ darkMode, toggleDarkMode }) {
           <a
             href="#hero"
             onClick={(e) => { e.preventDefault(); handleNav('#hero') }}
-            className="font-heading font-bold text-xl tracking-tight"
+            aria-label="Jahanzaib Javed — home"
           >
-            <span className="text-gradient">JJ</span>
-            <span className={`ml-1 ${darkMode ? 'text-white' : 'text-gray-900'}`}>Dev</span>
+            <Logo showTagline nameClassName="hidden sm:block" taglineClassName="hidden lg:block" />
           </a>
 
           {/* Desktop Nav */}
@@ -68,25 +69,6 @@ export default function Navbar({ darkMode, toggleDarkMode }) {
 
           {/* Actions */}
           <div className="flex items-center gap-3">
-            <button
-              onClick={toggleDarkMode}
-              className={`p-2 rounded-lg transition-all duration-200 ${
-                darkMode
-                  ? 'text-textSecondary hover:text-white hover:bg-white/10'
-                  : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'
-              }`}
-              aria-label="Toggle theme"
-            >
-              {darkMode ? <FiSun size={18} /> : <FiMoon size={18} />}
-            </button>
-
-            <a
-              href="#contact"
-              onClick={(e) => { e.preventDefault(); handleNav('#contact') }}
-              className="hidden md:inline-flex btn-primary text-sm px-5 py-2"
-            >
-              Hire Me
-            </a>
 
             {/* Mobile menu toggle */}
             <button
@@ -130,13 +112,6 @@ export default function Navbar({ darkMode, toggleDarkMode }) {
                   {link.label}
                 </a>
               ))}
-              <a
-                href="#contact"
-                onClick={(e) => { e.preventDefault(); handleNav('#contact') }}
-                className="btn-primary text-sm text-center mt-2"
-              >
-                Hire Me
-              </a>
             </div>
           </motion.div>
         )}

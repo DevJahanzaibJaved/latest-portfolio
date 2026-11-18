@@ -1,0 +1,8 @@
+# macOS
+.DS_Store
+
+# local-only originals (not served by the site)
+source-assets/
+
+# dependencies (installed with `npm install`)
+node_modules/

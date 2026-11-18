@@ -1,8 +1,49 @@
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { FiExternalLink, FiX, FiChevronRight, FiCheck } from 'react-icons/fi'
+import { useState, useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
+import { motion, AnimatePresence, useScroll } from 'framer-motion'
+import { FiExternalLink, FiX, FiChevronRight, FiChevronLeft, FiArrowRight, FiActivity, FiTarget, FiZap, FiAward, FiLayers } from 'react-icons/fi'
+import Tilt from './ui/Tilt'
+import { stopScroll, startScroll } from '../lib/scroll'
 
 const projects = [
+  {
+    name: 'Capture Proof',
+    type: 'HealthTech / Mobile',
+    category: ['Healthcare'],
+    pinned: true,
+    desc: 'Telehealth platform with an AI-powered smart medical camera that helps providers capture and organise patient photos and videos.',
+    tech: ['Mobile App APIs', 'Backend', 'Feature Development', 'Bug Fixes'],
+    link: 'https://captureproof.com/',
+    color: '#F59E0B',
+    pattern: 'grid',
+    details: {
+      overview: 'CaptureProof is a healthcare platform built around an AI-powered "smart medical camera". It helps providers — clinics, health systems and physical therapy practices — capture, organise and review patient photos and videos for telehealth, remote monitoring and on-site documentation. It is available on iOS and Android.',
+      contributions: [
+        'Built new product features across the platform',
+        'Developed the backend APIs that power the iOS and Android mobile app',
+        'Investigated and fixed bugs to keep the platform stable and reliable',
+      ],
+    },
+  },
+  {
+    name: 'WeGuide',
+    type: 'HealthTech / Clinical Research',
+    category: ['Healthcare', 'Rails'],
+    pinned: true,
+    desc: 'Patient management platform for clinical and research teams to collect patient data, automate study management and run digital health programs.',
+    tech: ['Ruby on Rails', 'RSpec', 'Patient Flow', 'Bug Fixes'],
+    link: 'https://www.weguide.health/',
+    color: '#14B8A6',
+    pattern: 'circles',
+    details: {
+      overview: 'WeGuide is a TGA-registered patient management platform that helps clinical and research teams collect patient data, automate study management and run digital health programs. Participants engage through a branded app, and the platform covers eConsent, screening, wearable data collection and integrations with EDC, EMR and PAS systems.',
+      contributions: [
+        'Developed new features for the platform',
+        'Wrote RSpec test cases to cover key behaviour',
+        'Investigated and fixed bugs in the patient flow',
+      ],
+    },
+  },
   {
     name: 'ForceBrands',
     type: 'Web App',
@@ -12,7 +53,6 @@ const projects = [
     link: 'https://forcebrands.com/',
     color: '#6C63FF',
     pattern: 'dots',
-    videoUrl: 'https://www.youtube.com/watch?v=MzEFeIRJ0eQ', // Replace with your video URL
     details: {
       overview: 'ForceBrands is a comprehensive talent recruitment marketplace designed specifically for the Consumer Packaged Goods (CPG) industry. The platform connects brands with top-tier professionals across various roles, from executive leadership to creative and marketing positions.',
       challenge: 'The CPG industry had a fragmented hiring landscape with no dedicated platform for connecting brands with niche talent. ForceBrands needed to create a seamless experience for both recruiters and job seekers while handling complex role requirements and company cultures.',
@@ -29,90 +69,14 @@ const projects = [
     },
   },
   {
-    name: 'FlipDeals',
-    type: 'Ecommerce',
-    category: ['MERN', 'Ecommerce'],
-    desc: 'Dynamic online deals & shopping platform with real-time inventory, user auth, and seamless checkout.',
-    tech: ['React', 'Node.js', 'MongoDB', 'Express.js'],
-    link: 'https://flipdeals.com/',
-    color: '#00D4FF',
-    pattern: 'grid',
-    videoUrl: 'https://www.youtube.com/watch?v=MzEFeIRJ0eQ',
-    details: {
-      overview: 'FlipDeals is a dynamic online shopping platform that connects buyers with exclusive deals across multiple categories. The platform features real-time inventory management, secure user authentication, and a streamlined checkout experience designed for conversions.',
-      challenge: 'Creating a seamless shopping experience with real-time inventory updates across multiple vendors while maintaining fast page loads and preventing overselling. The platform needed to handle high traffic during flash sales without performance degradation.',
-      solution: 'Built a MERN stack application with WebSocket integration for real-time inventory updates, JWT-based authentication with refresh tokens, and an optimized checkout flow with Stripe payment processing.',
-      contributions: [
-        'Developed real-time inventory system using Socket.io for instant stock updates',
-        'Built secure authentication system with JWT tokens and OAuth integration',
-        'Created responsive product catalog with advanced filtering and search',
-        'Implemented shopping cart with persistent state and cross-device sync',
-        'Integrated Stripe payment gateway with subscription support',
-        'Optimized database queries and implemented caching for high performance',
-      ],
-      impact: 'Platform handles thousands of concurrent users during flash sales with 99.9% uptime.',
-    },
-  },
-  {
-    name: 'Kulta Properties',
-    type: 'Real Estate',
-    category: ['Rails', 'Deployments'],
-    desc: 'Finnish real estate platform with advanced property listings, search filters, and agent dashboards.',
-    tech: ['Ruby on Rails', 'JavaScript', 'jQuery', 'PostgreSQL'],
-    link: 'https://kultaproperties.com/',
-    color: '#F59E0B',
-    pattern: 'diagonal',
-    videoUrl: 'https://www.youtube.com/watch?v=MzEFeIRJ0eQ',
-    details: {
-      overview: 'Kulta Properties is a comprehensive real estate platform serving the Finnish market. The platform connects property buyers, sellers, and agents through an intuitive interface with advanced search capabilities and agent management tools.',
-      challenge: 'Building a bilingual platform with complex property search filters, virtual tour integration, and an agent dashboard for managing listings. Required seamless integration with Finnish real estate data standards.',
-      solution: 'Developed a Ruby on Rails application with PostgreSQL for handling complex queries, implemented Google Maps integration for property locations, and created a custom CMS for agent listing management.',
-      contributions: [
-        'Built property search with advanced filters (price, size, location, amenities)',
-        'Developed agent dashboard with listing management and lead tracking',
-        'Integrated Google Maps API for property location visualization',
-        'Created virtual tour embedding system for property viewings',
-        'Implemented multi-language support for Finnish and English',
-        'Set up CI/CD pipeline with automated testing and deployment',
-      ],
-      impact: 'Platform serves over 10,000 property listings and connects hundreds of agents with potential buyers.',
-    },
-  },
-  {
-    name: 'FromThePage',
-    type: 'Web App',
-    category: 'Rails',
-    desc: 'Collaborative transcription platform enabling communities to transcribe and index historical documents.',
-    tech: ['Ruby on Rails', 'PostgreSQL', 'JavaScript'],
-    link: 'https://fromthepage.com/',
-    color: '#8B5CF6',
-    pattern: 'circles',
-    videoUrl: 'https://www.youtube.com/watch?v=MzEFeIRJ0eQ',
-    details: {
-      overview: 'FromThePage is a collaborative platform that allows communities to transcribe, index, and annotate historical documents. The platform brings together historians, genealogists, and volunteers to preserve and make accessible historical records.',
-      challenge: 'Creating an intuitive transcription interface that handles various document types while enabling collaboration between thousands of users working on the same materials without conflicts.',
-      solution: 'Built a Ruby on Rails application with real-time collaboration features, version control for transcriptions, and sophisticated diffing tools to track changes made by multiple users.',
-      contributions: [
-        'Developed OCR-assisted transcription interface with auto-save',
-        'Built version control system for tracking transcription changes',
-        'Created wiki-style linking between transcribed terms and subjects',
-        'Implemented role-based access for collections and documents',
-        'Designed annotation system for marginalia and document comments',
-        'Created export tools for various formats (PDF, TEI, CSV)',
-      ],
-      impact: 'Over 50,000 pages transcribed by community volunteers preserving historical records.',
-    },
-  },
-  {
     name: 'Dear Brightly',
     type: 'SaaS / Ecommerce',
-    category: 'MERN',
+    category: ['Healthcare', 'MERN'],
     desc: 'Custom retinoid skincare subscription platform with AI-driven product recommendations and telemedicine integrations.',
     tech: ['React', 'Rails', 'Microservices', 'Stripe'],
     link: 'https://www.dearbrightly.com/',
     color: '#EC4899',
     pattern: 'dots',
-    videoUrl: 'https://www.youtube.com/watch?v=MzEFeIRJ0eQ',
     details: {
       overview: 'Dear Brightly is a subscription-based skincare platform offering personalized retinoid treatments with AI-powered product recommendations and telemedicine consultations with dermatologists.',
       challenge: 'Building a complex e-commerce platform with subscription management, AI integration for personalized recommendations, and HIPAA-compliant telemedicine features for prescription consultations.',
@@ -131,13 +95,12 @@ const projects = [
   {
     name: 'Doctors Galaxy',
     type: 'HealthTech',
-    category: 'MERN',
+    category: ['Healthcare', 'MERN'],
     desc: 'Healthcare ecosystem connecting patients with medical professionals for appointments, records, and consultations.',
     tech: ['Node.js', 'React', 'MongoDB', 'Socket.io'],
     link: 'https://www.doctorsgalaxy.com/',
     color: '#10B981',
     pattern: 'grid',
-    videoUrl: 'https://www.youtube.com/watch?v=MzEFeIRJ0eQ',
     details: {
       overview: 'Doctors Galaxy is a comprehensive healthcare platform connecting patients with medical professionals for appointments, teleconsultations, and health record management. The platform streamlines the entire healthcare journey.',
       challenge: 'Building a HIPAA-compliant healthcare platform with real-time appointment booking, video consultations, and secure health record management while maintaining an intuitive patient experience.',
@@ -162,7 +125,6 @@ const projects = [
     link: 'https://www.wellfunded.io/',
     color: '#3B82F6',
     pattern: 'diagonal',
-    videoUrl: 'https://www.youtube.com/watch?v=MzEFeIRJ0eQ',
     details: {
       overview: 'WellFunded is a philanthropy platform enabling Canadian nonprofits to manage Donor Advised Funds (DAFs) with automated compliance reporting. The platform simplifies charitable giving for individuals and organizations.',
       challenge: 'Building a financial platform with complex fund management, Canadian tax compliance automation, and integration with multiple payment providers while ensuring bank-level security.',
@@ -179,28 +141,21 @@ const projects = [
     },
   },
   {
-    name: 'Catalister',
-    type: 'AI Tool',
-    category: 'AI',
-    desc: 'AI-powered product research and listing expert that automates marketplace content generation.',
-    tech: ['Node.js', 'OpenAI API', 'React', 'MongoDB'],
-    link: 'https://catalister.com/',
+    name: 'iRevise',
+    type: 'EdTech',
+    category: ['AI'],
+    desc: 'Online study platform for Junior and Leaving Certificate students, teachers and schools, now with AI-powered exams, revision and MCQs.',
+    tech: ['UI/UX Revamp', 'AI Features', 'Exams & MCQs'],
+    link: 'https://irevise.com/',
     color: '#F97316',
     pattern: 'circles',
-    videoUrl: 'https://www.youtube.com/watch?v=MzEFeIRJ0eQ',
     details: {
-      overview: 'Catalister is an AI-powered product research platform that helps sellers automate marketplace content generation. The tool uses OpenAI to generate optimized product listings, descriptions, and pricing recommendations.',
-      challenge: 'Creating an AI system that understands marketplace trends, generates compelling product content, and integrates seamlessly with major e-commerce platforms while maintaining content quality.',
-      solution: 'Built a Node.js backend with OpenAI API integration, React dashboard for managing products, and automated workflows for listing generation and platform publishing.',
+      overview: "iRevise is an online study platform for Ireland's Junior Certificate and Leaving Certificate students, teachers and schools. It offers past exam papers with marking schemes, an Exam Creator for building personalised exams, and teacher-created notes, videos and MCQs.",
       contributions: [
-        'Developed OpenAI integration for product description generation',
-        'Built keyword research and SEO optimization tools',
-        'Created automated marketplace listing generator',
-        'Implemented competitor analysis and pricing recommendations',
-        'Designed bulk operations for managing multiple listings',
-        'Built analytics dashboard for listing performance tracking',
+        'Revamped the complete UI/UX of the platform',
+        'Added AI features to exams and exam preparation',
+        'Added AI features for MCQs, serving both teachers and students',
       ],
-      impact: 'Helps sellers generate thousands of optimized product listings with AI.',
     },
   },
   {
@@ -212,7 +167,6 @@ const projects = [
     link: 'https://booqx.de/',
     color: '#6366F1',
     pattern: 'dots',
-    videoUrl: 'https://www.youtube.com/watch?v=MzEFeIRJ0eQ',
     details: {
       overview: 'BooqX is an appointment scheduling platform designed for German service businesses. The platform offers smart scheduling, calendar sync, and automated reminders to streamline booking operations.',
       challenge: 'Building a scheduling system that handles German business requirements, multiple time zones, GDPR compliance, and seamless integration with popular calendar applications.',
@@ -226,81 +180,6 @@ const projects = [
         'Designed embeddable booking widget for client websites',
       ],
       impact: 'Used by hundreds of German service businesses for appointment management.',
-    },
-  },
-  {
-    name: 'Diyas Direct',
-    type: 'Shopify',
-    category: ['Shopify', 'Ecommerce', 'Deployments'],
-    desc: 'Premium Asian bridal and groomswear Shopify store for UK market with custom Liquid theme and UX.',
-    tech: ['Shopify', 'Liquid', 'JavaScript', 'CSS'],
-    link: 'https://diyasdirect.co.uk/',
-    color: '#E11D48',
-    pattern: 'grid',
-    videoUrl: 'https://www.youtube.com/watch?v=MzEFeIRJ0eQ',
-    details: {
-      overview: 'Diyas Direct is a premium Shopify store specializing in Asian bridal and groomswear for the UK market. The store features an elegant design with custom functionality for sizing, customization, and cultural requirements.',
-      challenge: 'Creating a visually stunning e-commerce experience for luxury bridal wear with custom sizing options, cultural customization features, and seamless UK shipping integration.',
-      solution: 'Built a custom Shopify theme with Liquid templates, JavaScript-driven product customization, and integrations with UK delivery services.',
-      contributions: [
-        'Designed custom Shopify theme with premium aesthetics',
-        'Built product customization options for measurements',
-        'Created size guide system with regional variations',
-        'Integrated UK delivery services and international shipping',
-        'Implemented wishlist and save-for-later features',
-        'Optimized for mobile shopping experience',
-      ],
-      impact: 'Successfully serves the Asian bridal market across the UK with premium products.',
-    },
-  },
-  {
-    name: 'Experfy',
-    type: 'Platform',
-    category: 'Rails',
-    desc: 'AI and big data talent marketplace — built and maintained backend APIs for matching algorithms.',
-    tech: ['Ruby on Rails', 'APIs', 'PostgreSQL', 'AWS'],
-    link: 'https://www.experfy.com/',
-    color: '#0EA5E9',
-    pattern: 'diagonal',
-    videoUrl: 'https://www.youtube.com/watch?v=MzEFeIRJ0eQ',
-    details: {
-      overview: 'Experfy is an AI and big data talent marketplace connecting organizations with specialized professionals. The platform uses sophisticated matching algorithms to pair companies with experts for project-based work.',
-      challenge: 'Building a talent marketplace with complex matching algorithms, skills verification, and project management tools while handling sensitive hiring data securely.',
-      solution: 'Developed Ruby on Rails backend with PostgreSQL, custom matching algorithms, AWS infrastructure for scalability, and real-time project collaboration features.',
-      contributions: [
-        'Built backend APIs for talent matching and search',
-        'Developed skills verification and credentialing system',
-        'Created project management and milestone tracking',
-        'Implemented real-time messaging between clients and experts',
-        'Built analytics dashboard for project insights',
-        'Optimized database for complex matching queries',
-      ],
-      impact: 'Platform has facilitated thousands of AI and data science project engagements.',
-    },
-  },
-  {
-    name: 'A&A Services',
-    type: 'Charity',
-    category: 'Deployments',
-    desc: 'West Midlands charity services website providing accessible resources and donation management.',
-    tech: ['WordPress', 'PHP', 'CSS', 'MySQL'],
-    link: 'https://aandaserviceswestmidlands.co.uk/',
-    color: '#84CC16',
-    pattern: 'circles',
-    videoUrl: 'https://www.youtube.com/watch?v=MzEFeIRJ0eQ',
-    details: {
-      overview: 'A&A Services is a charity website serving the West Midlands community with accessible resources, donation management, and volunteer coordination. The platform focuses on making charity services easily accessible to all.',
-      challenge: 'Creating an accessible website meeting WCAG guidelines while providing secure donation processing, volunteer sign-up, and resource distribution management for a community charity.',
-      solution: 'Built a WordPress site with custom theme development, accessible design patterns, and integrations with payment providers for donations.',
-      contributions: [
-        'Developed accessible WordPress theme meeting WCAG 2.1 AA standards',
-        'Built donation processing system with Gift Aid support',
-        'Created volunteer registration and scheduling system',
-        'Implemented resource library with categorization',
-        'Designed contact forms with accessibility features',
-        'Set up hosting and ongoing maintenance',
-      ],
-      impact: 'Platform helps connect community members with essential charity services.',
     },
   },
 ]
@@ -359,369 +238,463 @@ function getVideoEmbedUrl(url) {
   return null
 }
 
-function ProjectThumbnail({ project, onHover }) {
-  const initials = getInitials(project.name)
-  const patternStyle = getPattern(project.pattern, project.color)
+// Cover images live in /public/projects/. Drop a file named after the project
+// (e.g. dear-brightly.webp / .jpg / .png) and it is picked up automatically.
+// Set `cover: '/projects/custom-name.png'` on a project to override the path.
+function slugOf(project) {
+  return project.slug || project.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+}
 
+function ProjectCover({ project }) {
+  const slug = slugOf(project)
+  const candidates = project.cover
+    ? [project.cover]
+    : ['webp', 'jpg', 'jpeg', 'png'].map((ext) => `/projects/${slug}.${ext}`)
+  const [idx, setIdx] = useState(0)
+
+  if (idx < candidates.length) {
+    return (
+      <img
+        src={candidates[idx]}
+        alt={`${project.name} cover`}
+        loading="lazy"
+        draggable={false}
+        onError={() => setIdx((i) => i + 1)}
+        className="w-full h-full object-cover"
+      />
+    )
+  }
+
+  // placeholder until a cover image is added
   return (
     <div
-      className="relative h-40 overflow-hidden"
-      style={{
-        background: `linear-gradient(135deg, ${project.color}18 0%, ${project.color}06 100%)`,
-      }}
+      className="relative w-full h-full flex items-center justify-center"
+      style={{ background: `linear-gradient(135deg, ${project.color}30 0%, ${project.color}0d 100%)` }}
     >
-      <div className="absolute inset-0" style={patternStyle} />
-      <div
-        className="absolute inset-0"
-        style={{
-          background: `radial-gradient(ellipse 60% 70% at 50% 60%, ${project.color}18 0%, transparent 70%)`,
-        }}
-      />
-      <div
-        className="relative z-10 flex items-center gap-1.5 px-3 py-2 border-b"
-        style={{ borderColor: `${project.color}20` }}
+      <div className="absolute inset-0" style={getPattern(project.pattern, project.color)} />
+      <span
+        className="relative font-heading font-black select-none"
+        style={{ fontSize: '6rem', color: project.color, opacity: 0.35, letterSpacing: '-0.04em' }}
       >
-        <span className="w-2.5 h-2.5 rounded-full bg-red-400/70" />
-        <span className="w-2.5 h-2.5 rounded-full bg-yellow-400/70" />
-        <span className="w-2.5 h-2.5 rounded-full bg-green-400/70" />
-        <div
-          className="flex-1 mx-2 h-4 rounded-full flex items-center px-2"
-          style={{ background: 'rgba(255,255,255,0.06)', maxWidth: '140px' }}
-        >
-          <span
-            className="text-[9px] font-body truncate"
-            style={{ color: `${project.color}80` }}
-          >
-            {project.link !== '#' ? project.link.replace('https://', '') : project.name.toLowerCase().replace(/\s/g, '') + '.com'}
-          </span>
-        </div>
-      </div>
-      <div className="absolute inset-0 flex items-center justify-center pt-3">
-        <span
-          className="font-heading font-black select-none"
-          style={{
-            fontSize: '4.5rem',
-            lineHeight: 1,
-            color: project.color,
-            opacity: 0.22,
-            letterSpacing: '-0.04em',
-            userSelect: 'none',
-          }}
-        >
-          {initials}
-        </span>
-      </div>
-      <div className="absolute bottom-3 left-4 z-10">
-        <span
-          className="font-heading font-bold text-xs tracking-wide"
-          style={{ color: project.color, opacity: 0.9 }}
-        >
-          {project.name}
-        </span>
-      </div>
-      <div className="absolute top-8 right-3 z-10">
-        <span
-          className="px-2 py-0.5 rounded text-xs font-heading font-semibold"
-          style={{
-            background: `${project.color}18`,
-            border: `1px solid ${project.color}40`,
-            color: project.color,
-          }}
-        >
-          {project.type}
-        </span>
-      </div>
-
-      <motion.div
-        className="absolute inset-0 z-20 flex items-center justify-center"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: onHover ? 1 : 0 }}
-        transition={{ duration: 0.2 }}
-        style={{
-          background: `linear-gradient(135deg, ${project.color}95 0%, ${project.color}80 100%)`,
-        }}
-      >
-        <div className="text-center">
-          <div className="w-12 h-12 mx-auto mb-2 rounded-full bg-white/20 flex items-center justify-center">
-            <FiChevronRight className="text-white" size={24} />
-          </div>
-          <span className="text-white font-heading font-bold text-sm tracking-wide">
-            Click for details
-          </span>
-        </div>
-      </motion.div>
+        {getInitials(project.name)}
+      </span>
     </div>
   )
 }
 
-function ProjectModal({ project, onClose, darkMode }) {
+function ProjectCard({ project, index, onOpen }) {
+  const ref = useRef(null)
+  const healthcare = [].concat(project.category).includes('Healthcare')
+  const hasLink = project.link && project.link !== '#'
+
+  const onMove = (e) => {
+    const r = ref.current.getBoundingClientRect()
+    ref.current.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`)
+    ref.current.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`)
+  }
+
+  return (
+    <Tilt max={5} className="h-full">
+      <article
+        ref={ref}
+        onMouseMove={onMove}
+        onClick={() => onOpen(project)}
+        onKeyDown={(e) => { if (e.key === 'Enter') onOpen(project) }}
+        tabIndex={0}
+        role="button"
+        aria-label={`Open ${project.name} case study`}
+        className="group relative h-full rounded-3xl overflow-hidden cursor-pointer flex flex-col outline-none"
+        style={{
+          background: 'linear-gradient(160deg, rgba(26,26,34,0.94), rgba(12,12,16,0.96))',
+          border: `1px solid ${project.color}33`,
+          boxShadow: '0 24px 60px rgba(0,0,0,0.45)',
+          transition: 'border-color 0.3s, box-shadow 0.3s',
+        }}
+      >
+        {/* cover */}
+        <div className="relative aspect-[16/10] overflow-hidden">
+          <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-[1.07]">
+            <ProjectCover project={project} />
+          </div>
+          <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(to top, rgba(12,12,16,0.9) 0%, transparent 32%)' }} />
+          {/* cursor glare */}
+          <div
+            className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            style={{ background: 'radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.2), transparent 55%)' }}
+          />
+
+          <div className="absolute top-4 left-4 flex items-center gap-2">
+            <span className="px-2.5 py-1 rounded-lg text-[11px] font-heading font-bold backdrop-blur-md" style={{ background: 'rgba(0,0,0,0.5)', color: '#fff', border: '1px solid rgba(255,255,255,0.15)' }}>
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <span className="px-2.5 py-1 rounded-lg text-[11px] font-heading font-semibold backdrop-blur-md" style={{ background: 'rgba(0,0,0,0.55)', color: '#fff', border: `1px solid ${project.color}` }}>
+              {project.type}
+            </span>
+          </div>
+          {healthcare && (
+            <span className="absolute top-4 right-4 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-heading font-semibold backdrop-blur-md" style={{ background: 'rgba(4,38,28,0.8)', color: '#6EE7B7', border: '1px solid rgba(16,185,129,0.7)' }}>
+              <FiActivity size={12} /> Healthcare
+            </span>
+          )}
+
+          <span
+            className="absolute left-1/2 bottom-4 -translate-x-1/2 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-heading font-bold text-white whitespace-nowrap"
+            style={{ background: project.color, boxShadow: `0 10px 30px ${project.color}77` }}
+          >
+            View case study <FiArrowRight size={14} />
+          </span>
+        </div>
+
+        {/* body */}
+        <div className="p-6 flex flex-col flex-1">
+          <h3 className="font-heading font-bold text-2xl text-white mb-2 group-hover:text-accentAlt transition-colors">
+            {project.name}
+          </h3>
+          <p className="text-textSecondary font-body text-sm leading-relaxed mb-5">{project.desc}</p>
+
+          <div className="flex flex-wrap gap-2 mb-6">
+            {project.tech.map((t) => (
+              <span
+                key={t}
+                className="px-2.5 py-1 rounded-full text-xs font-body font-medium"
+                style={{ background: `${project.color}14`, border: `1px solid ${project.color}38`, color: project.color }}
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+
+          <div className="mt-auto pt-4 flex items-center justify-between gap-3 border-t border-white/10">
+            <span className="inline-flex items-center gap-1.5 text-sm font-heading font-semibold" style={{ color: project.color }}>
+              Case study <FiChevronRight size={16} />
+            </span>
+            {hasLink && (
+              <a
+                href={project.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-heading font-semibold text-white transition-all hover:-translate-y-0.5"
+                style={{ background: `linear-gradient(135deg, ${project.color}, ${project.color}bb)`, boxShadow: `0 6px 20px ${project.color}40` }}
+              >
+                Visit live site <FiExternalLink size={14} />
+              </a>
+            )}
+          </div>
+        </div>
+      </article>
+    </Tilt>
+  )
+}
+
+function SectionLabel({ color, children }) {
+  return (
+    <div className="flex items-center gap-3 mb-4">
+      <span className="h-px w-8" style={{ background: color }} />
+      <h3 className="font-heading font-bold text-xs uppercase tracking-[0.2em]" style={{ color }}>
+        {children}
+      </h3>
+    </div>
+  )
+}
+
+function ProjectModal({ project, projects, onClose, onNavigate }) {
+  const scrollRef = useRef(null)
+  const { scrollYProgress } = useScroll({ container: scrollRef })
+
+  const list = projects.some((p) => p.name === project.name) ? projects : [project, ...projects]
+  const idx = list.findIndex((p) => p.name === project.name)
+  const prev = list[(idx - 1 + list.length) % list.length]
+  const next = list[(idx + 1) % list.length]
+
+  const d = project.details || {}
+  const color = project.color
+  const categories = [].concat(project.category)
+  const healthcare = categories.includes('Healthcare')
+  const hasLink = project.link && project.link !== '#'
+
+  // lock the page behind the modal; Lenis (smooth scroll) must be paused too,
+  // otherwise it swallows wheel events and scrolls the page instead of the modal
   useEffect(() => {
     document.body.style.overflow = 'hidden'
+    stopScroll()
     return () => {
       document.body.style.overflow = 'unset'
+      startScroll()
     }
   }, [])
 
+  // keyboard: Esc closes, arrows move between projects
   useEffect(() => {
-    const handleEsc = (e) => {
+    const onKey = (e) => {
       if (e.key === 'Escape') onClose()
+      if (e.key === 'ArrowRight' && list.length > 1) onNavigate(next)
+      if (e.key === 'ArrowLeft' && list.length > 1) onNavigate(prev)
     }
-    window.addEventListener('keydown', handleEsc)
-    return () => window.removeEventListener('keydown', handleEsc)
-  }, [onClose])
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose, onNavigate, next, prev, list.length])
 
-  if (!project.details) {
-    return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 flex items-center justify-center p-4"
-        onClick={onClose}
-      >
-        <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
-        <motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.9, opacity: 0 }}
-          className={`relative max-w-lg rounded-2xl p-8 ${darkMode ? 'bg-[#1a1a1a]' : 'bg-white'}`}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <button
-            onClick={onClose}
-            className={`absolute top-4 right-4 p-2 rounded-full ${darkMode ? 'hover:bg-white/10' : 'hover:bg-black/10'}`}
-          >
-            <FiX size={20} className={darkMode ? 'text-white' : 'text-gray-900'} />
-          </button>
-          <h3 className={`font-heading font-bold text-2xl mb-4 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-            {project.name}
-          </h3>
-          <p className={`${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-            Project details coming soon. Please provide the details and I'll update the modal.
-          </p>
-        </motion.div>
-      </motion.div>
-    )
-  }
+  // back to the top when switching project
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 })
+  }, [project.name])
+
+  const iconBtn = 'w-10 h-10 rounded-full flex items-center justify-center text-white backdrop-blur-md transition-colors hover:bg-white/20'
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      exit={{ opacity: 0, transition: { duration: 0.2 } }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+      data-lenis-prevent
       onClick={onClose}
     >
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
-      <motion.div
-        initial={{ scale: 0.9, opacity: 0, y: 20 }}
-        animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.9, opacity: 0, y: 20 }}
-        transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-        className={`relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl ${darkMode ? 'bg-[#1a1a1a]' : 'bg-white'}`}
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          boxShadow: `0 0 60px ${project.color}30`,
-        }}
-      >
-        <button
-          onClick={onClose}
-          className={`absolute top-4 right-4 z-10 p-2 rounded-full transition-colors ${darkMode ? 'hover:bg-white/10' : 'hover:bg-black/10'}`}
-        >
-          <FiX size={20} className={darkMode ? 'text-white' : 'text-gray-900'} />
-        </button>
+      <div className="absolute inset-0 bg-black/75 backdrop-blur-md" />
 
-        <div
-          className="h-32 relative"
-          style={{
-            background: `linear-gradient(135deg, ${project.color}30 0%, ${project.color}10 100%)`,
-          }}
-        >
-          <div className="absolute inset-0" style={getPattern(project.pattern, project.color)} />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span
-              className="font-heading font-black"
-              style={{
-                fontSize: '5rem',
-                color: project.color,
-                opacity: 0.3,
-              }}
-            >
-              {getInitials(project.name)}
-            </span>
-          </div>
+      <motion.div
+        initial={{ opacity: 0, y: 50, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 30, scale: 0.98, transition: { duration: 0.18, ease: 'easeIn' } }}
+        transition={{ type: 'spring', damping: 26, stiffness: 260 }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${project.name} case study`}
+        className="relative w-full max-w-5xl max-h-[92vh] rounded-3xl overflow-hidden flex flex-col"
+        style={{
+          background: '#121217',
+          border: `1px solid ${color}44`,
+          boxShadow: `0 40px 120px rgba(0,0,0,0.65), 0 0 90px ${color}22`,
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* scroll progress */}
+        <motion.div
+          className="absolute top-0 left-0 right-0 h-[3px] z-30 origin-left"
+          style={{ scaleX: scrollYProgress, background: `linear-gradient(90deg, ${color}, ${color}66)` }}
+        />
+
+        {/* controls */}
+        <div className="absolute top-4 right-4 z-30 flex items-center gap-2">
+          <span className="hidden sm:inline px-3 py-2 rounded-full text-xs font-heading font-semibold text-white bg-black/50 backdrop-blur-md border border-white/15">
+            {String(idx + 1).padStart(2, '0')} / {String(list.length).padStart(2, '0')}
+          </span>
+          {list.length > 1 && (
+            <>
+              <button onClick={() => onNavigate(prev)} aria-label="Previous project" className={`${iconBtn} bg-black/50 border border-white/15`}>
+                <FiChevronLeft size={18} />
+              </button>
+              <button onClick={() => onNavigate(next)} aria-label="Next project" className={`${iconBtn} bg-black/50 border border-white/15`}>
+                <FiChevronRight size={18} />
+              </button>
+            </>
+          )}
+          <button onClick={onClose} aria-label="Close" className={`${iconBtn} bg-black/50 border border-white/15`}>
+            <FiX size={18} />
+          </button>
         </div>
 
-        <div className="p-8">
-          <div className="flex items-center gap-3 mb-4">
-            <h2 className={`font-heading font-bold text-3xl ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-              {project.name}
-            </h2>
-            <span
-              className="px-3 py-1 rounded-full text-sm font-heading font-semibold"
-              style={{
-                background: `${project.color}20`,
-                border: `1px solid ${project.color}40`,
-                color: project.color,
-              }}
+        <div ref={scrollRef} className="overflow-y-auto flex-1 overscroll-contain">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={project.name}
+              initial={{ opacity: 0, x: 40 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -40 }}
+              transition={{ duration: 0.25 }}
             >
-              {project.type}
-            </span>
-          </div>
-
-          <p className={`text-lg mb-8 leading-relaxed ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
-            {project.details.overview}
-          </p>
-
-          {project.videoUrl && (
-            <div className="mb-8">
-              <h3 className={`font-heading font-bold text-lg mb-3 flex items-center gap-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-                <span
-                  className="w-8 h-8 rounded-lg flex items-center justify-center"
-                  style={{ background: `${project.color}20` }}
-                >
-                  <FiChevronRight style={{ color: project.color }} />
-                </span>
-                Project Demo
-              </h3>
-              <div className="relative rounded-xl overflow-hidden" style={{ paddingTop: '56.25%' }}>
-                <iframe
-                  src={getVideoEmbedUrl(project.videoUrl)}
-                  title={`${project.name} demo video`}
-                  className="absolute inset-0 w-full h-full rounded-xl"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
+              {/* hero */}
+              <div className="relative h-64 sm:h-[340px] overflow-hidden">
+                <motion.div className="absolute inset-0" initial={{ scale: 1.12 }} animate={{ scale: 1 }} transition={{ duration: 1.4, ease: 'easeOut' }}>
+                  <ProjectCover project={project} />
+                </motion.div>
+                <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(to top, #121217 4%, rgba(18,18,23,0.55) 45%, rgba(18,18,23,0.1) 100%)' }} />
+                <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-10">
+                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="px-3 py-1 rounded-full text-xs font-heading font-semibold text-white bg-black/55 backdrop-blur-md" style={{ border: `1px solid ${color}` }}>
+                      {project.type}
+                    </span>
+                    {healthcare && (
+                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-heading font-semibold backdrop-blur-md" style={{ background: 'rgba(4,38,28,0.8)', color: '#6EE7B7', border: '1px solid rgba(16,185,129,0.7)' }}>
+                        <FiActivity size={12} /> Healthcare
+                      </span>
+                    )}
+                  </div>
+                  <h2 className="font-heading font-bold text-3xl sm:text-5xl text-white leading-tight">{project.name}</h2>
+                </div>
               </div>
-            </div>
-          )}
 
-          <div className="space-y-8">
-            <div>
-              <h3 className={`font-heading font-bold text-lg mb-3 flex items-center gap-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-                <span
-                  className="w-8 h-8 rounded-lg flex items-center justify-center"
-                  style={{ background: `${project.color}20` }}
-                >
-                  <FiChevronRight style={{ color: project.color }} />
-                </span>
-                The Challenge
-              </h3>
-              <p className={`ml-10 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-                {project.details.challenge}
-              </p>
-            </div>
+              {/* body */}
+              <div className="grid lg:grid-cols-[minmax(0,1fr)_300px] gap-10 p-6 sm:p-10 pt-4 sm:pt-6">
+                {/* story */}
+                <div className="space-y-10 min-w-0">
+                  <section>
+                    <SectionLabel color={color}>Overview</SectionLabel>
+                    <p className="text-lg leading-relaxed text-[#D4D4D8]">{d.overview || project.desc}</p>
+                  </section>
 
-            <div>
-              <h3 className={`font-heading font-bold text-lg mb-3 flex items-center gap-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-                <span
-                  className="w-8 h-8 rounded-lg flex items-center justify-center"
-                  style={{ background: `${project.color}20` }}
-                >
-                  <FiChevronRight style={{ color: project.color }} />
-                </span>
-                The Solution
-              </h3>
-              <p className={`ml-10 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-                {project.details.solution}
-              </p>
-            </div>
+                  {project.videoUrl && (
+                    <section>
+                      <SectionLabel color={color}>Project demo</SectionLabel>
+                      <div className="relative rounded-2xl overflow-hidden" style={{ paddingTop: '56.25%' }}>
+                        <iframe
+                          src={getVideoEmbedUrl(project.videoUrl)}
+                          title={`${project.name} demo video`}
+                          className="absolute inset-0 w-full h-full"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
+                      </div>
+                    </section>
+                  )}
 
-            <div>
-              <h3 className={`font-heading font-bold text-lg mb-4 flex items-center gap-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-                <span
-                  className="w-8 h-8 rounded-lg flex items-center justify-center"
-                  style={{ background: `${project.color}20` }}
-                >
-                  <FiChevronRight style={{ color: project.color }} />
-                </span>
-                Key Contributions
-              </h3>
-              <ul className="ml-10 space-y-3">
-                {project.details.contributions.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-3">
-                    <span
-                      className="mt-1 w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0"
-                      style={{ background: `${project.color}30` }}
+                  {(d.challenge || d.solution) && (
+                    <section className="grid sm:grid-cols-2 gap-4">
+                      {d.challenge && (
+                        <div className="rounded-2xl p-5" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                          <div className="flex items-center gap-2 mb-3 font-heading font-bold text-white">
+                            <span className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${color}22`, color }}><FiTarget size={16} /></span>
+                            The challenge
+                          </div>
+                          <p className="text-sm leading-relaxed text-textSecondary">{d.challenge}</p>
+                        </div>
+                      )}
+                      {d.solution && (
+                        <div className="rounded-2xl p-5" style={{ background: `${color}0f`, border: `1px solid ${color}40` }}>
+                          <div className="flex items-center gap-2 mb-3 font-heading font-bold text-white">
+                            <span className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${color}30`, color }}><FiZap size={16} /></span>
+                            The solution
+                          </div>
+                          <p className="text-sm leading-relaxed text-[#C9C9D1]">{d.solution}</p>
+                        </div>
+                      )}
+                    </section>
+                  )}
+
+                  {d.contributions?.length > 0 && (
+                    <section>
+                      <SectionLabel color={color}>What I did</SectionLabel>
+                      <ol className="relative ml-3 border-l" style={{ borderColor: `${color}44` }}>
+                        {d.contributions.map((c, i) => (
+                          <li key={i} className="relative pl-8 pb-5 last:pb-0">
+                            <span
+                              className="absolute -left-[13px] top-0 w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-heading font-bold text-white"
+                              style={{ background: color, boxShadow: `0 0 0 4px #121217, 0 0 16px ${color}66` }}
+                            >
+                              {i + 1}
+                            </span>
+                            <p className="text-[15px] leading-relaxed text-[#D4D4D8]">{c}</p>
+                          </li>
+                        ))}
+                      </ol>
+                    </section>
+                  )}
+
+                  {d.impact && (
+                    <section
+                      className="rounded-2xl p-6 flex gap-4 items-start"
+                      style={{ background: `linear-gradient(135deg, ${color}1f, transparent)`, border: `1px solid ${color}55` }}
                     >
-                      <FiCheck size={12} style={{ color: project.color }} />
-                    </span>
-                    <span className={darkMode ? 'text-gray-400' : 'text-gray-600'}>
-                      {item}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+                      <span className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: `${color}33`, color }}>
+                        <FiAward size={22} />
+                      </span>
+                      <div>
+                        <div className="font-heading font-bold text-white mb-1">Impact</div>
+                        <p className="leading-relaxed text-[#D4D4D8]">{d.impact}</p>
+                      </div>
+                    </section>
+                  )}
+                </div>
 
-            <div
-              className="rounded-xl p-5"
-              style={{
-                background: `${project.color}10`,
-                border: `1px solid ${project.color}30`,
-              }}
-            >
-              <h3 className={`font-heading font-bold text-lg mb-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-                Project Impact
-              </h3>
-              <p className={darkMode ? 'text-gray-300' : 'text-gray-600'}>
-                {project.details.impact}
-              </p>
-            </div>
-          </div>
+                {/* at a glance */}
+                <aside className="lg:sticky lg:top-20 self-start space-y-4">
+                  <div className="rounded-2xl p-5" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                    <div className="flex items-center gap-2 mb-4 font-heading font-bold text-sm text-white">
+                      <FiLayers size={16} style={{ color }} /> At a glance
+                    </div>
 
-          <div className="mt-8 pt-6 border-t border-gray-200/20">
-            <h4 className={`font-heading font-semibold mb-3 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-              Technologies Used
-            </h4>
-            <div className="flex flex-wrap gap-2">
-              {project.tech.map((t) => (
-                <span
-                  key={t}
-                  className="px-3 py-1.5 rounded-full text-sm font-body font-medium"
-                  style={{
-                    background: `${project.color}15`,
-                    border: `1px solid ${project.color}35`,
-                    color: project.color,
-                  }}
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
+                    <div className="mb-4">
+                      <div className="text-[11px] uppercase tracking-widest text-textSecondary mb-1.5">Type</div>
+                      <div className="font-heading font-semibold text-white">{project.type}</div>
+                    </div>
 
-          <div className="mt-6 flex justify-end">
-            <a
-              href={project.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-heading font-semibold text-white transition-all duration-300"
-              style={{
-                background: `linear-gradient(135deg, ${project.color}, ${project.color}cc)`,
-                boxShadow: `0 4px 20px ${project.color}40`,
-              }}
-            >
-              View Live Site <FiExternalLink size={16} />
-            </a>
-          </div>
+                    <div className="mb-4">
+                      <div className="text-[11px] uppercase tracking-widest text-textSecondary mb-2">Industry / focus</div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {categories.map((c) => (
+                          <span key={c} className="px-2.5 py-1 rounded-md text-xs font-heading font-semibold" style={{ background: `${color}1a`, color }}>
+                            {c}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="text-[11px] uppercase tracking-widest text-textSecondary mb-2">Stack &amp; scope</div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {project.tech.map((t) => (
+                          <span key={t} className="px-2.5 py-1 rounded-full text-xs font-body font-medium" style={{ background: `${color}14`, border: `1px solid ${color}38`, color }}>
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {hasLink && (
+                    <a
+                      href={project.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2 w-full px-5 py-3.5 rounded-xl font-heading font-semibold text-white transition-all hover:-translate-y-0.5"
+                      style={{ background: `linear-gradient(135deg, ${color}, ${color}bb)`, boxShadow: `0 10px 30px ${color}44` }}
+                    >
+                      Visit live site <FiExternalLink size={16} />
+                    </a>
+                  )}
+
+                  {list.length > 1 && (
+                    <button
+                      onClick={() => onNavigate(next)}
+                      className="group w-full text-left rounded-2xl p-4 flex items-center justify-between gap-3 transition-colors hover:bg-white/5"
+                      style={{ border: '1px solid rgba(255,255,255,0.1)' }}
+                    >
+                      <div className="min-w-0">
+                        <div className="text-[11px] uppercase tracking-widest text-textSecondary mb-1">Next project</div>
+                        <div className="font-heading font-bold text-white truncate">{next.name}</div>
+                      </div>
+                      <span className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 transition-transform group-hover:translate-x-1" style={{ background: `${next.color}33`, color: next.color }}>
+                        <FiArrowRight size={16} />
+                      </span>
+                    </button>
+                  )}
+                </aside>
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </motion.div>
     </motion.div>
   )
 }
 
-const filters = ['All', 'Rails', 'MERN', 'Ecommerce', 'Shopify', 'AI', 'Deployments']
+const filters = ['All', 'Healthcare', 'AI', 'Rails', 'MERN']
 
 export default function Projects({ darkMode }) {
   const [activeFilter, setActiveFilter] = useState('All')
   const [selectedProject, setSelectedProject] = useState(null)
-  const [hoveredCard, setHoveredCard] = useState(null)
   const headColor = darkMode ? 'text-white' : 'text-gray-900'
 
+  const isHealthcare = (p) => [].concat(p.category).includes('Healthcare')
+  // Pinned projects lead, then healthcare work; the rest keep their original order.
+  const ordered = [...projects].sort(
+    (a, b) => Number(!!b.pinned) - Number(!!a.pinned) || Number(isHealthcare(b)) - Number(isHealthcare(a))
+  )
+
   const filtered = activeFilter === 'All'
-    ? projects
-    : projects.filter((p) =>
+    ? ordered
+    : ordered.filter((p) =>
         Array.isArray(p.category)
           ? p.category.includes(activeFilter)
           : p.category === activeFilter
@@ -729,7 +702,7 @@ export default function Projects({ darkMode }) {
 
   return (
     <>
-      <section id="projects" className={`py-24 px-6 ${darkMode ? 'bg-[#111111]' : 'bg-white'}`}>
+      <section id="projects" className={`py-24 px-6 `}>
         <div className="max-w-7xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -738,9 +711,9 @@ export default function Projects({ darkMode }) {
             className="text-center mb-12"
           >
             <p className="text-accent font-heading font-semibold text-sm uppercase tracking-widest mb-3">Portfolio</p>
-            <h2 className={`section-heading ${headColor}`}>Selected Projects</h2>
+            <h2 className={`section-heading ${headColor}`}>Selected Work</h2>
             <p className="section-subheading mx-auto text-center">
-              A curated showcase of real-world applications across diverse industries.
+              Healthcare platforms, AI tools and SaaS products I&apos;ve shipped. Open any project for the full case study, or jump straight to the live site.
             </p>
             <div className="w-16 h-1 accent-gradient rounded-full mx-auto" />
           </motion.div>
@@ -774,12 +747,9 @@ export default function Projects({ darkMode }) {
             ))}
           </motion.div>
 
-          <motion.div
-            layout
-            className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
+          <motion.div layout className="grid lg:grid-cols-2 gap-8">
             <AnimatePresence mode="popLayout">
-              {filtered.map((project) => (
+              {filtered.map((project, i) => (
                 <motion.div
                   key={project.name}
                   layout
@@ -787,80 +757,8 @@ export default function Projects({ darkMode }) {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ duration: 0.35 }}
-                  whileHover={{ y: -8 }}
-                  onClick={() => setSelectedProject(project)}
-                  className="group rounded-2xl overflow-hidden cursor-pointer"
-                  style={{
-                    background: darkMode ? 'rgba(26,26,26,0.8)' : 'rgba(255,255,255,0.95)',
-                    border: `1px solid ${darkMode ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'}`,
-                    transition: 'all 0.3s ease',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.border = `1px solid ${project.color}55`
-                    e.currentTarget.style.boxShadow = `0 0 30px ${project.color}25, 0 20px 40px rgba(0,0,0,0.15)`
-                    e.currentTarget.style.transform = 'translateY(-8px)'
-                    setHoveredCard(project.name)
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.border = darkMode
-                      ? '1px solid rgba(255,255,255,0.06)'
-                      : '1px solid rgba(0,0,0,0.06)'
-                    e.currentTarget.style.boxShadow = 'none'
-                    e.currentTarget.style.transform = 'translateY(0)'
-                    setHoveredCard(null)
-                  }}
                 >
-                  <ProjectThumbnail project={project} onHover={hoveredCard === project.name} />
-
-                  <div className="p-5">
-                    <div className="flex items-center justify-between mb-2">
-                      <h3 className={`font-heading font-bold text-lg group-hover:text-accent transition-colors ${headColor}`}>
-                        {project.name}
-                      </h3>
-                      <motion.div
-                        initial={{ opacity: 0, x: -10 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        className="flex items-center gap-1 text-sm font-medium"
-                        style={{ color: project.color }}
-                      >
-                        <span className="text-xs">View Details</span>
-                        <FiChevronRight size={16} />
-                      </motion.div>
-                    </div>
-                    <p className="text-textSecondary font-body text-sm leading-relaxed mb-4">
-                      {project.desc}
-                    </p>
-
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      {project.tech.map((t) => (
-                        <span key={t} className="skill-pill text-xs">{t}</span>
-                      ))}
-                    </div>
-
-                    {project.link !== '#' && (
-                      <a
-                        href={project.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1.5 text-sm font-heading font-semibold transition-colors"
-                        style={{ color: project.color }}
-                      >
-                        View Live <FiExternalLink size={14} />
-                      </a>
-                    )}
-                  </div>
-
-                  <motion.div
-                    className="h-1 mx-5 rounded-full"
-                    initial={{ scaleX: 0 }}
-                    whileHover={{ scaleX: 1 }}
-                    style={{
-                      background: `linear-gradient(90deg, ${project.color}, ${project.color}80)`,
-                      transformOrigin: 'left',
-                    }}
-                  />
-                  <div className="h-3" />
+                  <ProjectCard project={project} index={i} onOpen={setSelectedProject} />
                 </motion.div>
               ))}
             </AnimatePresence>
@@ -868,15 +766,19 @@ export default function Projects({ darkMode }) {
         </div>
       </section>
 
+      {createPortal(
       <AnimatePresence>
         {selectedProject && (
           <ProjectModal
             project={selectedProject}
+            projects={filtered}
             onClose={() => setSelectedProject(null)}
-            darkMode={darkMode}
+            onNavigate={setSelectedProject}
           />
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+        document.body
+      )}
     </>
   )
 }

@@ -5,16 +5,11 @@
 @layer base {
   * {
     box-sizing: border-box;
-    scroll-behavior: smooth;
-  }
-
-  html {
-    scroll-behavior: smooth;
   }
 
   body {
     @apply bg-bg text-textPrimary font-body;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Light mode overrides */
@@ -165,3 +160,24 @@ html.light .section-heading {
 html.light .glow-border {
   border-color: rgba(108,99,255,0.25);
 }
+
+/* Lenis smooth scroll */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Logo waveform bars */
+@keyframes logoPulse {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.55); }
+}
+.logo-bar { transform-box: fill-box; transform-origin: center; animation: logoPulse 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .logo-bar { animation: none; } }
+
+/* Spinning decorative cube (testimonials) */
+@keyframes cubeSpin {
+  from { transform: rotateX(-20deg) rotateY(0deg); }
+  to   { transform: rotateX(340deg) rotateY(360deg); }
+}
+.cube-spin { animation: cubeSpin 18s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .cube-spin { animation: none; } }

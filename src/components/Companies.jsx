@@ -105,7 +105,7 @@ export default function Companies({ darkMode }) {
     : 'linear-gradient(to left, #ffffff 0%, transparent 100%)'
 
   return (
-    <section className="py-20 overflow-hidden" style={{ background: bg }}>
+    <section className="py-20 overflow-hidden" style={{ background: 'transparent' }}>
       <div className="max-w-7xl mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -124,7 +124,7 @@ export default function Companies({ darkMode }) {
             className="font-body text-sm mt-3"
             style={{ color: subColor }}
           >
-            Across startups, scale-ups, and enterprises in 12+ countries
+            Across startups, scale-ups, and enterprises in 17+ countries
           </p>
         </motion.div>
       </div>

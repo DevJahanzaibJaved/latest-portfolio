@@ -1,35 +1,34 @@
-import { motion } from 'framer-motion'
-import { useInView } from 'framer-motion'
 import { useRef } from 'react'
+import { motion, useInView, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion'
 
 const skillGroups = [
   {
     icon: '🔷',
-    label: 'Backend',
-    pills: ['Ruby on Rails', 'Node.js', 'Express.js', 'PostgreSQL', 'MongoDB'],
+    label: 'Backend & Data',
+    pills: ['Python', 'Node.js', 'Express.js', 'Ruby on Rails', 'PostgreSQL', 'MongoDB'],
     type: 'accent',
   },
   {
     icon: '🔷',
     label: 'Frontend',
-    pills: ['React.js', 'Vue.js', 'JavaScript', 'Stimulus.js', 'jQuery', 'Tailwind CSS', 'Sass'],
+    pills: ['Next.js', 'React.js', 'Vue.js', 'JavaScript', 'Tailwind CSS', 'Stimulus.js'],
     type: 'accent',
   },
   {
     icon: '🔷',
-    label: 'Ecommerce & CMS',
-    pills: ['Shopify', 'WordPress', 'WooCommerce'],
+    label: 'AI Voice & Agents',
+    pills: ['Retell AI', 'Vapi', 'ElevenLabs', 'OpenAI', 'Claude', 'LangChain', 'Twilio'],
     type: 'alt',
   },
   {
     icon: '🔷',
-    label: 'DevOps & Cloud',
-    pills: ['Supabase', 'Heroku', 'AWS', 'Docker', 'GitHub'],
+    label: 'Healthcare & Cloud',
+    pills: ['FHIR', 'HL7', 'HIPAA', 'AWS', 'Docker', 'Supabase'],
     type: 'alt',
   },
 ]
 
-const aiTools = ['ChatGPT', 'Claude AI', 'Cursor', 'GitHub Copilot', 'Lovable', 'Emergent', 'Bubble', 'Webflow', 'Zapier', 'Make (Integromat)']
+const aiTools = ['Retell AI', 'Vapi', 'ElevenLabs', 'Twilio', 'OpenAI', 'Claude', 'LangChain', 'Cursor', 'GitHub Copilot']
 
 function FadeUp({ children, delay = 0 }) {
   const ref = useRef(null)
@@ -46,59 +45,185 @@ function FadeUp({ children, delay = 0 }) {
   )
 }
 
+// A floating chip that sits at its own depth in front of the portrait
+function Float3D({ z, className, delay = 0, amp = 8, children }) {
+  return (
+    <div className={`absolute ${className}`} style={{ transform: `translateZ(${z}px)`, transformStyle: 'preserve-3d' }}>
+      <motion.div
+        animate={{ y: [0, -amp, 0] }}
+        transition={{ duration: 3.4 + delay, repeat: Infinity, ease: 'easeInOut', delay }}
+        className="glass-card glow-border rounded-xl px-4 py-2.5 text-center whitespace-nowrap"
+        style={{ boxShadow: '0 18px 40px rgba(0,0,0,0.45)' }}
+      >
+        {children}
+      </motion.div>
+    </div>
+  )
+}
+
+function Orbit({ z, width, color, dur, rot, reverse = false }) {
+  const path = reverse
+    ? 'M199,30 a99,29 0 1,1 -198,0 a99,29 0 1,1 198,0'
+    : 'M1,30 a99,29 0 1,0 198,0 a99,29 0 1,0 -198,0'
+  return (
+    <div
+      className="absolute left-1/2 top-[58%] pointer-events-none"
+      style={{ width, transform: `translate(-50%, -50%) translateZ(${z}px) rotate(${rot}deg)` }}
+    >
+      <svg viewBox="0 0 200 60" className="w-full overflow-visible" aria-hidden="true">
+        <ellipse
+          cx="100" cy="30" rx="99" ry="29" fill="none" stroke={color} strokeOpacity="0.6" strokeWidth="1.2"
+          style={{ filter: `drop-shadow(0 0 6px ${color})` }}
+        />
+        <circle r="3.4" fill={color} style={{ filter: `drop-shadow(0 0 6px ${color})` }}>
+          <animateMotion dur={`${dur}s`} repeatCount="indefinite" path={path} />
+        </circle>
+      </svg>
+    </div>
+  )
+}
+
+function Portrait3D() {
+  const ref = useRef(null)
+  const reduce = useReducedMotion()
+  const px = useMotionValue(0)
+  const py = useMotionValue(0)
+  const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-16, 16]), { stiffness: 120, damping: 18 })
+  const rotateX = useSpring(useTransform(py, [-0.5, 0.5], [11, -11]), { stiffness: 120, damping: 18 })
+
+  const onMove = (e) => {
+    const r = ref.current.getBoundingClientRect()
+    px.set((e.clientX - r.left) / r.width - 0.5)
+    py.set((e.clientY - r.top) / r.height - 0.5)
+  }
+  const onLeave = () => {
+    px.set(0)
+    py.set(0)
+  }
+
+  return (
+    <div
+      ref={ref}
+      onPointerMove={reduce ? undefined : onMove}
+      onPointerLeave={onLeave}
+      className="relative mx-auto w-full max-w-[420px] pt-24 pb-6 select-none"
+      style={{ perspective: 1400 }}
+    >
+      <motion.div
+        className="relative mx-auto"
+        style={{
+          width: '100%',
+          aspectRatio: '5 / 6',
+          transformStyle: 'preserve-3d',
+          rotateX: reduce ? 0 : rotateX,
+          rotateY: reduce ? 0 : rotateY,
+        }}
+        // gentle idle sway so touch devices (no hover) still feel 3D
+        animate={reduce ? {} : { rotateZ: [0, 0.6, 0, -0.6, 0] }}
+        transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        {/* back glow */}
+        <div
+          className="absolute -inset-10 rounded-full blur-3xl opacity-60"
+          style={{ transform: 'translateZ(-140px)', background: 'radial-gradient(circle at 50% 45%, #6C63FF 0%, rgba(0,212,255,0.35) 45%, transparent 70%)' }}
+        />
+
+        {/* orbit rings: flat ellipses at fixed depths (behind the frame / between frame and portrait) */}
+        <Orbit z={-70} width="124%" color="#00D4FF" dur={14} rot={-14} />
+        <Orbit z={45} width="104%" color="#6C63FF" dur={19} rot={10} reverse />
+
+        {/* glass frame */}
+        <div
+          className="absolute inset-0 rounded-[28px] p-[1px]"
+          style={{
+            background: 'linear-gradient(150deg, rgba(108,99,255,0.9), rgba(255,255,255,0.08) 40%, rgba(0,212,255,0.7))',
+            boxShadow: '0 40px 90px rgba(108,99,255,0.35)',
+          }}
+        >
+          <div
+            className="relative w-full h-full rounded-[27px] overflow-hidden"
+            style={{ background: 'linear-gradient(165deg, #1b1a3a 0%, #0d0d18 70%)' }}
+          >
+            {/* grid floor */}
+            <div
+              className="absolute inset-0 opacity-30"
+              style={{
+                backgroundImage:
+                  'linear-gradient(rgba(108,99,255,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(108,99,255,0.35) 1px, transparent 1px)',
+                backgroundSize: '34px 34px',
+                maskImage: 'linear-gradient(to top, black, transparent 75%)',
+                WebkitMaskImage: 'linear-gradient(to top, black, transparent 75%)',
+              }}
+            />
+            <div className="absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 30%, rgba(0,212,255,0.16), transparent 60%)' }} />
+          </div>
+        </div>
+
+        {/* portrait: stands in front of the frame and pops out of the top */}
+        <img
+          src="/jahanzaib.webp"
+          alt="Jahanzaib Javed"
+          draggable={false}
+          className="absolute left-1/2 bottom-0 pointer-events-none"
+          style={{
+            height: '124%',
+            width: 'auto',
+            transform: 'translateX(-50%) translateZ(90px)',
+            WebkitMaskImage: 'linear-gradient(to bottom, #000 82%, transparent 100%)',
+            maskImage: 'linear-gradient(to bottom, #000 82%, transparent 100%)',
+            filter: 'drop-shadow(0 25px 35px rgba(0,0,0,0.55))',
+          }}
+        />
+
+        {/* name plate */}
+        <div
+          className="absolute left-5 right-5 -bottom-6 rounded-2xl glass-card px-5 py-3 text-center"
+          style={{ transform: 'translateZ(130px)', boxShadow: '0 20px 40px rgba(0,0,0,0.5)', border: '1px solid rgba(108,99,255,0.45)' }}
+        >
+          <div className="font-heading font-bold text-white">Jahanzaib Javed</div>
+          <div className="text-xs font-body text-accentAlt">Healthcare Software &amp; AI Engineer</div>
+        </div>
+
+        {/* floating chips at different depths */}
+        <Float3D z={170} className="left-1 sm:-left-10 top-[22%]" delay={0}>
+          <div className="text-2xl font-heading font-bold text-gradient leading-none">7+</div>
+          <div className="text-[11px] font-body text-textSecondary mt-1">Years Exp.</div>
+        </Float3D>
+        <Float3D z={190} className="right-1 sm:-right-10 top-[40%]" delay={0.6} amp={10}>
+          <div className="text-2xl font-heading font-bold text-gradient leading-none">112</div>
+          <div className="text-[11px] font-body text-textSecondary mt-1">Projects</div>
+        </Float3D>
+        <Float3D z={150} className="left-1 sm:-left-12 bottom-[24%]" delay={1.1} amp={7}>
+          <div className="text-xs font-heading font-semibold text-[#10B981]">HIPAA-ready</div>
+        </Float3D>
+        <Float3D z={160} className="right-1 sm:-right-10 top-[8%]" delay={0.3} amp={9}>
+          <div className="text-xs font-heading font-semibold text-[#EC4899]">Voice AI agents</div>
+        </Float3D>
+      </motion.div>
+    </div>
+  )
+}
+
 export default function About({ darkMode }) {
   const textColor = darkMode ? 'text-textSecondary' : 'text-gray-600'
   const headColor = darkMode ? 'text-white' : 'text-gray-900'
   const cardBg = darkMode ? 'glass-card' : 'bg-white shadow-sm border border-gray-100'
 
   return (
-    <section id="about" className={`py-24 px-6 relative ${darkMode ? 'bg-[#0A0A0A]' : 'bg-gray-50'}`}>
+    <section id="about" className="py-24 px-6 relative">
       <div className="max-w-7xl mx-auto">
-        {/* Section header */}
         <FadeUp>
-          <div className="text-center mb-16">
+          <div className="text-center mb-10">
             <p className="text-accent font-heading font-semibold text-sm uppercase tracking-widest mb-3">About Me</p>
-            <h2 className={`section-heading ${headColor}`}>The Developer Behind the Work</h2>
+            <h2 className={`section-heading ${headColor}`}>The Engineer Behind the Work</h2>
             <div className="w-16 h-1 accent-gradient rounded-full mx-auto" />
           </div>
         </FadeUp>
 
-        {/* Split layout */}
-        <div className="grid md:grid-cols-2 gap-16 items-start mb-20">
-          {/* Left: Avatar placeholder */}
+        <div className="grid md:grid-cols-2 gap-16 items-center mb-20">
+          {/* Left: 3D portrait */}
           <FadeUp delay={0.1}>
-            <div className="relative">
-              <div className={`rounded-2xl overflow-hidden aspect-square max-w-sm mx-auto relative glow-border ${cardBg}`}>
-                {/* Placeholder avatar with initials */}
-                <div className="w-full h-full flex flex-col items-center justify-center"
-                  style={{ background: 'linear-gradient(135deg, #1A1A2E 0%, #0A0A0A 100%)' }}>
-                  <div className="text-8xl font-heading font-bold text-gradient mb-3">JJ</div>
-                  <p className="text-accent font-heading text-lg font-semibold">Jahanzaib Javed</p>
-                  <p className={`text-sm font-body mt-1 ${textColor}`}>Senior Full-Stack Developer</p>
-                </div>
-                {/* Glow accent */}
-                <div className="absolute -bottom-4 -right-4 w-24 h-24 rounded-full blur-2xl opacity-30"
-                  style={{ background: '#6C63FF' }} />
-              </div>
-
-              {/* Floating badges */}
-              <motion.div
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 3, repeat: Infinity }}
-                className="absolute -top-4 -right-4 md:right-4 glass-card rounded-xl px-4 py-3 glow-border text-center"
-              >
-                <div className="text-2xl font-heading font-bold text-gradient">7+</div>
-                <div className={`text-xs font-body ${textColor}`}>Years Exp.</div>
-              </motion.div>
-              <motion.div
-                animate={{ y: [0, 8, 0] }}
-                transition={{ duration: 3.5, repeat: Infinity }}
-                className="absolute -bottom-4 -left-4 md:left-4 glass-card rounded-xl px-4 py-3 glow-border text-center"
-              >
-                <div className="text-2xl font-heading font-bold text-gradient">180+</div>
-                <div className={`text-xs font-body ${textColor}`}>Projects</div>
-              </motion.div>
-            </div>
+            <Portrait3D />
           </FadeUp>
 
           {/* Right: Bio */}
@@ -109,17 +234,18 @@ export default function About({ darkMode }) {
               </h3>
               <p className={`font-body text-base leading-relaxed ${textColor}`}>
                 I&apos;m a Senior Full-Stack Developer with over <strong className="text-accent">7 years of professional experience</strong> (since 2017),
-                specialising in building high-performance web applications and scalable digital products.
+                now focused on <strong className={headColor}>healthcare software and AI agents</strong> — patient-facing products,
+                EMR/EHR integrations, and the voice and chat agents that sit on top of them.
               </p>
               <p className={`font-body text-base leading-relaxed ${textColor}`}>
-                My core expertise spans <strong className={headColor}>Ruby on Rails</strong> and the{' '}
-                <strong className={headColor}>MERN Stack</strong> (MongoDB, Express.js, React, Node.js),
-                with deep hands-on experience in <strong className={headColor}>React, Shopify, and WordPress</strong>.
+                My core stack spans <strong className={headColor}>Next.js, React, Node.js, Python and Ruby on Rails</strong>,
+                backed by PostgreSQL and MongoDB and deployed on AWS. I design for <strong className={headColor}>HIPAA</strong> from
+                the first commit: encryption, role-based access and complete audit trails.
               </p>
               <p className={`font-body text-base leading-relaxed ${textColor}`}>
-                I&apos;m now fully equipped with the latest <strong className="text-accent">AI tools</strong> — ChatGPT, Claude, Cursor,
-                GitHub Copilot, and Midjourney — and <strong className={headColor}>no-code platforms</strong> like Lovable,
-                Emergent, Bubble, and Webflow to ship products up to <strong className="text-gradient">3x faster</strong>.
+                On the AI side I build <strong className="text-accent">voice and chat agents</strong> with{' '}
+                <strong className={headColor}>Retell AI, Vapi and ElevenLabs</strong>, powered by models like OpenAI and Claude and
+                wired into scheduling, intake and documentation workflows — always with guardrails and a human hand-off.
               </p>
               <p className={`font-body text-base leading-relaxed ${textColor}`}>
                 I&apos;ve had the privilege of working with clients from{' '}
@@ -155,10 +281,7 @@ export default function About({ darkMode }) {
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {group.pills.map((pill) => (
-                    <span
-                      key={pill}
-                      className={group.type === 'accent' ? 'skill-pill' : 'skill-pill-alt'}
-                    >
+                    <span key={pill} className={group.type === 'accent' ? 'skill-pill' : 'skill-pill-alt'}>
                       {pill}
                     </span>
                   ))}
@@ -168,15 +291,19 @@ export default function About({ darkMode }) {
           </div>
         </FadeUp>
 
-        {/* AI & No-Code Stack */}
+        {/* AI Voice & Agent Stack */}
         <FadeUp delay={0.2}>
-          <div className="rounded-2xl p-8 glow-border"
-            style={{ background: 'linear-gradient(135deg, rgba(108,99,255,0.08) 0%, rgba(0,212,255,0.05) 100%)' }}>
-            <div className="flex items-center gap-3 mb-6">
-              <span className="text-2xl">🤖</span>
-              <h3 className={`font-heading font-bold text-xl ${headColor}`}>AI & No-Code Stack</h3>
-              <span className="px-3 py-1 rounded-full text-xs font-heading font-bold"
-                style={{ background: 'rgba(255,165,0,0.15)', border: '1px solid rgba(255,165,0,0.4)', color: '#FFA500' }}>
+          <div
+            className="rounded-2xl p-8 glow-border"
+            style={{ background: 'linear-gradient(135deg, rgba(108,99,255,0.08) 0%, rgba(0,212,255,0.05) 100%)' }}
+          >
+            <div className="flex flex-wrap items-center gap-3 mb-6">
+              <span className="text-2xl">🎙️</span>
+              <h3 className={`font-heading font-bold text-xl ${headColor}`}>AI Voice &amp; Agent Stack</h3>
+              <span
+                className="px-3 py-1 rounded-full text-xs font-heading font-bold"
+                style={{ background: 'rgba(255,165,0,0.15)', border: '1px solid rgba(255,165,0,0.4)', color: '#FFA500' }}
+              >
                 Superpower
               </span>
             </div>
@@ -184,6 +311,32 @@ export default function About({ darkMode }) {
               {aiTools.map((tool) => (
                 <span key={tool} className="ai-pill">{tool}</span>
               ))}
+            </div>
+          </div>
+        </FadeUp>
+
+        {/* Closing line (no contact details, works on any platform) */}
+        <FadeUp delay={0.1}>
+          <div
+            className="relative mt-16 rounded-3xl p-[1px] overflow-hidden"
+            style={{ background: 'linear-gradient(135deg, rgba(108,99,255,0.9), rgba(255,255,255,0.06) 45%, rgba(0,212,255,0.8))' }}
+          >
+            <div
+              className="relative rounded-[23px] px-8 py-12 sm:py-14 text-center overflow-hidden"
+              style={{ background: 'linear-gradient(160deg, rgba(22,22,34,0.97), rgba(10,10,16,0.97))' }}
+            >
+              <div
+                className="absolute -top-24 left-1/2 -translate-x-1/2 w-[28rem] h-48 rounded-full blur-3xl opacity-40 pointer-events-none"
+                style={{ background: 'radial-gradient(circle, #6C63FF, transparent 70%)' }}
+              />
+              <p className="relative text-accentAlt font-heading font-semibold text-sm uppercase tracking-widest mb-3">Let&apos;s build it</p>
+              <h3 className="relative font-heading font-bold text-3xl sm:text-4xl text-white mb-4">
+                Have a healthcare product or AI agent in mind?
+              </h3>
+              <p className="relative font-body text-base sm:text-lg text-textSecondary max-w-2xl mx-auto">
+                Send me a message on the platform where you found this portfolio. Tell me what you&apos;re building and I&apos;ll
+                come back with a clear plan and next steps.
+              </p>
             </div>
           </div>
         </FadeUp>
