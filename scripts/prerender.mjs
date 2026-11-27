@@ -27,6 +27,28 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/html' }).end(shell)
 })
 
+// 1) Playwright's own Chromium (your laptop, GitHub Actions)
+// 2) @sparticuz/chromium: a Chromium build made for serverless Linux (Vercel's build machines have no browser installed)
+async function launchBrowser(chromium) {
+  const reasons = []
+  try {
+    return await chromium.launch()
+  } catch (e) {
+    reasons.push('playwright chromium: ' + e.message.split('\n')[0])
+  }
+  try {
+    const sparticuz = (await import('@sparticuz/chromium')).default
+    const browser = await chromium.launch({ executablePath: await sparticuz.executablePath(), args: sparticuz.args, headless: true })
+    console.log('[prerender] using @sparticuz/chromium')
+    return browser
+  } catch (e) {
+    reasons.push('@sparticuz/chromium: ' + e.message.split('\n')[0])
+  }
+  console.warn('[prerender] could not start any browser, skipping. Site still works as a plain SPA.')
+  reasons.forEach((r) => console.warn('[prerender]   - ' + r))
+  return null
+}
+
 async function main() {
   let chromium
   try {
@@ -38,14 +60,8 @@ async function main() {
   await new Promise((r) => server.listen(0, '127.0.0.1', r))
   const origin = `http://127.0.0.1:${server.address().port}`
 
-  let browser
-  try {
-    browser = await chromium.launch()
-  } catch (e) {
-    console.warn('[prerender] could not launch Chromium (' + e.message.split('\n')[0] + ').')
-    console.warn('[prerender] skipping: run `npx playwright install chromium` to enable pre-rendering. Site still works as a plain SPA.')
-    return
-  }
+  const browser = await launchBrowser(chromium)
+  if (!browser) return
 
   // reduced motion => no 3D canvas / smooth-scroll in the snapshot, and animations rest in their final state
   const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } })

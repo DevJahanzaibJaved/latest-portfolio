@@ -29,6 +29,7 @@
     "three": "^0.169.0"
   },
   "devDependencies": {
+    "@sparticuz/chromium": "^158.0.0",
     "@tailwindcss/typography": "^0.5.15",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
@@ -38,5 +39,8 @@
     "postcss": "^8.4.40",
     "tailwindcss": "^3.4.7",
     "vite": "^5.3.4"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

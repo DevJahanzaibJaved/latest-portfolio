@@ -1,15 +1,12 @@
 # Decap CMS configuration. Full guide: CMS-SETUP.md
 
-# Production backend: GitHub (OAuth). To use Netlify Identity instead, replace this block with:
-#   backend:
-#     name: git-gateway
-#     branch: master
+# Production backend: GitHub. The login handshake is handled by the Vercel functions in /api (api/auth.js, api/callback.js).
 backend:
   name: github
   repo: DevJahanzaibJaved/latest-portfolio
   branch: master # your repo's default branch is "master"; change to "main" if you rename it
-  base_url: https://api.netlify.com # Netlify-hosted GitHub OAuth. Remove if you run your own OAuth proxy.
-  auth_endpoint: auth
+  base_url: https://jahanzaibjaved.com
+  auth_endpoint: api/auth
 
 # Run `npx decap-server` next to `npm run dev`, then open http://localhost:5173/admin/
 # (changes are written straight to your local files, no login needed)

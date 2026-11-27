@@ -20,21 +20,22 @@ npx decap-server     # terminal 2: local CMS proxy on port 8081
 
 Open **http://localhost:5173/admin/**. `local_backend: true` is set, so there is no login and every save writes straight to the files in `src/content/`. Review the changes with `git diff`, then commit.
 
-## 2. Production login at `/admin/`
+## 2. Production login at `/admin/` (Vercel)
 
-`config.yml` uses the **GitHub backend** on branch `master`, repo `DevJahanzaibJaved/latest-portfolio`. Change `branch` if you rename it to `main`.
+The site is hosted on Vercel. `config.yml` uses the GitHub backend (repo `DevJahanzaibJaved/latest-portfolio`, branch `master`; change `branch` if you rename it). Two small Vercel functions, `api/auth.js` and `api/callback.js`, do the GitHub sign-in handshake, so no third-party login service is needed.
 
-### Option A: GitHub OAuth through Netlify (recommended)
-1. GitHub: Settings > Developer settings > OAuth Apps > New. Homepage URL is your site URL. Authorization callback URL: `https://api.netlify.com/auth/done`.
-2. Netlify: Site configuration > Access & security > OAuth > Install provider > GitHub. Paste the Client ID and Client Secret.
-3. Open `https://<your-site>/admin/` and choose **Login with GitHub**. Only GitHub users with write access to the repo can publish.
+One-time setup:
+1. GitHub: Settings > Developer settings > OAuth Apps > New OAuth App.
+   - Homepage URL: `https://jahanzaibjaved.com`
+   - Authorization callback URL: `https://jahanzaibjaved.com/api/callback`
+2. Copy the **Client ID**, then generate and copy a **Client secret**.
+3. Vercel: Project > Settings > Environment Variables. Add `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` for Production. Then redeploy.
+4. Open `https://jahanzaibjaved.com/admin/` and choose **Login with GitHub**.
 
-### Option B: Netlify Identity + Git Gateway
-1. In `public/admin/config.yml` replace the `backend:` block with `name: git-gateway` and `branch: master` (a commented example is at the top of the file).
-2. In `public/admin/index.html` uncomment the Netlify Identity widget script.
-3. Netlify: enable Identity and Git Gateway, then invite yourself. Note that Netlify has announced Identity is deprecated; check Netlify's current docs before choosing this route.
-
-Every save in the CMS is a commit to the repo. Netlify rebuilds on that commit, which regenerates the pre-rendered pages and the sitemap.
+Notes:
+- The sign-in asks for the `repo` scope, which Decap needs to commit files. A GitHub user can only publish if they have write access to the repo.
+- If you change the domain, update the callback URL in the GitHub OAuth app and `base_url` in `public/admin/config.yml`.
+- Every save in the CMS is a commit to the repo. Vercel rebuilds on that commit, which regenerates the pre-rendered pages and the sitemap.
 
 ## 3. File format (for editors and AI agents)
 
@@ -59,6 +60,8 @@ Blog post (`src/content/blog/<slug>.md`):
 2. `vite build` bundles the app into `dist/`.
 3. `scripts/prerender.mjs` opens each route in headless Chromium and saves the rendered HTML (content, meta tags, JSON-LD) to `dist/<route>/index.html`, plus `dist/404.html`.
 
-If Chromium cannot start (for example on a build machine without it), step 3 prints a warning and the build still succeeds. The site then runs as a normal single-page app without static HTML per route. Locally, run `npx playwright install chromium` once to enable it.
+The pre-render step tries Playwright's own Chromium first (your laptop), then `@sparticuz/chromium`, a build made for serverless Linux, which is what runs on Vercel. If neither can start, step 3 prints a warning listing the reasons and the build still succeeds. The site then runs as a normal single-page app without static HTML per route. Look for `[prerender] 6/6 pages written` in the Vercel build log to confirm it worked. Locally, run `npx playwright install chromium` once.
+
+`vercel.json` makes unknown URLs load the app (which shows its own 404 page) and leaves `/api/*` and real files alone. `package.json` pins Node 22.x, which the Vercel browser build needs.
 
 **Domain:** `site.config.json` and `public/admin/config.yml` (`site_url`) are set to `https://jahanzaibjaved.com`. Canonical URLs, OpenGraph URLs, JSON-LD and the sitemap all use it. If the domain ever changes, update both files and rebuild.
