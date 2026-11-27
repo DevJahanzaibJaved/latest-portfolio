@@ -1,6 +1,6 @@
 # Content management setup
 
-Services and blog posts are Markdown files in Git. You can edit them in the Decap CMS dashboard at `/admin/`, or edit the files directly (by hand or with an AI agent). Both produce the same result.
+Services and blog posts are Markdown files in Git, and the site is hosted on Vercel. You can edit them in the Decap CMS dashboard at `/admin/`, or edit the files directly (by hand or with an AI agent). Both produce the same result.
 
 ```
 src/content/services/*.md    -> /services/<slug>
@@ -18,9 +18,10 @@ npm run dev          # terminal 1: site at http://localhost:5173
 npx decap-server     # terminal 2: local CMS proxy on port 8081
 ```
 
+
 Open **http://localhost:5173/admin/**. `local_backend: true` is set, so there is no login and every save writes straight to the files in `src/content/`. Review the changes with `git diff`, then commit.
 
-## 2. Production login at `/admin/` (Vercel)
+## 2. Production login at `/admin/` (Vercel) - 
 
 The site is hosted on Vercel. `config.yml` uses the GitHub backend (repo `DevJahanzaibJaved/latest-portfolio`, branch `master`; change `branch` if you rename it). Two small Vercel functions, `api/auth.js` and `api/callback.js`, do the GitHub sign-in handshake, so no third-party login service is needed.
 
