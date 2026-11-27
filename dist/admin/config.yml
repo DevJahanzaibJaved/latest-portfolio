@@ -1,0 +1,84 @@
+# Decap CMS configuration. Full guide: CMS-SETUP.md
+
+# Production backend: GitHub (OAuth). To use Netlify Identity instead, replace this block with:
+#   backend:
+#     name: git-gateway
+#     branch: master
+backend:
+  name: github
+  repo: DevJahanzaibJaved/latest-portfolio
+  branch: master # your repo's default branch is "master"; change to "main" if you rename it
+  base_url: https://api.netlify.com # Netlify-hosted GitHub OAuth. Remove if you run your own OAuth proxy.
+  auth_endpoint: auth
+
+# Run `npx decap-server` next to `npm run dev`, then open http://localhost:5173/admin/
+# (changes are written straight to your local files, no login needed)
+local_backend: true
+
+publish_mode: simple
+media_folder: public/images/uploads # where uploaded images are saved in the repo
+public_folder: /images/uploads # how those images are referenced on the site
+site_url: https://jahanzaibjaved.com # keep in sync with site.config.json
+
+collections:
+  - name: services
+    label: Services
+    label_singular: Service
+    folder: src/content/services
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{slug}}"
+    identifier_field: title
+    sortable_fields: [order, title, published]
+    summary: "{{order}}. {{title}} ({{published}})"
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Slug (URL), name: slug, widget: string, hint: "Lowercase words separated by dashes. Becomes /services/<slug>." , pattern: ['^[a-z0-9]+(?:-[a-z0-9]+)*$', "Lowercase letters, numbers and dashes only"] }
+      - { label: Meta Title, name: metaTitle, widget: string, hint: "50 to 60 characters. Shown in Google results.", pattern: ['^.{50,60}$', "Must be 50 to 60 characters"] }
+      - { label: Meta Description, name: metaDescription, widget: text, hint: "150 to 160 characters.", pattern: ['^.{150,160}$', "Must be 150 to 160 characters"] }
+      - { label: Target Keyword, name: targetKeyword, widget: string }
+      - { label: Hero Headline, name: heroHeadline, widget: string }
+      - { label: Hero Subheadline, name: heroSubheadline, widget: text }
+      - { label: CTA Text, name: ctaText, widget: string, default: "See selected work" }
+      - { label: CTA Link, name: ctaLink, widget: string, default: "/#projects", hint: "An on-site path such as /#projects or /blog. Do not put emails, phone numbers or messaging links here." }
+      - { label: Order, name: order, widget: number, value_type: int, min: 1, default: 10 }
+      - { label: Published, name: published, widget: boolean, default: false }
+      - label: FAQs
+        name: faqs
+        widget: list
+        required: false
+        summary: "{{fields.question}}"
+        fields:
+          - { label: Question, name: question, widget: string }
+          - { label: Answer, name: answer, widget: text }
+      - label: Body
+        name: body
+        widget: markdown
+        hint: "Use these ## headings for special layouts: Problem, Solution, Deliverables (bullet list), Tech stack (bullet list). Any other ## heading becomes a normal section."
+
+  - name: blog
+    label: Blog Posts
+    label_singular: Blog Post
+    folder: src/content/blog
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{slug}}"
+    identifier_field: title
+    sortable_fields: [publishDate, title, published]
+    summary: "{{publishDate}} {{title}} ({{published}})"
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Slug (URL), name: slug, widget: string, hint: "Lowercase words separated by dashes. Becomes /blog/<slug>.", pattern: ['^[a-z0-9]+(?:-[a-z0-9]+)*$', "Lowercase letters, numbers and dashes only"] }
+      - { label: Meta Title, name: metaTitle, widget: string, hint: "Aim for 50 to 60 characters." }
+      - { label: Meta Description, name: metaDescription, widget: text, hint: "Aim for 150 to 160 characters." }
+      - { label: Target Keyword, name: targetKeyword, widget: string }
+      - { label: Publish Date, name: publishDate, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", picker_utc: true }
+      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", picker_utc: true, required: false }
+      - { label: Excerpt, name: excerpt, widget: text }
+      - { label: Cover Image, name: coverImage, widget: image, required: false }
+      - { label: Tags, name: tags, widget: list, default: [] }
+      - { label: Related Service, name: relatedServiceSlug, widget: relation, collection: services, search_fields: [title], value_field: slug, display_fields: [title], required: false }
+      - { label: Published, name: published, widget: boolean, default: false }
+      - { label: Body, name: body, widget: markdown }

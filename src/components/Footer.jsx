@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { scrollToSelector } from '../lib/scroll'
 import Logo from './Logo'
 
@@ -9,10 +9,18 @@ const navLinks = [
   { label: 'About', href: '#about' },
 ]
 
+const pageLinks = [
+  { label: 'Services', to: '/services' },
+  { label: 'Blog', to: '/blog' },
+]
+
 export default function Footer({ darkMode }) {
   const borderColor = darkMode ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)'
   const textColor = darkMode ? 'text-textSecondary' : 'text-gray-500'
   const bg = 'bg-[#0A0A0A]/70 backdrop-blur-md'
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const go = (href) => (pathname === '/' ? scrollToSelector(href) : navigate(`/${href}`))
 
   return (
     <footer className={`${bg} py-12 px-6 border-t`} style={{ borderColor }}>
@@ -28,12 +36,17 @@ export default function Footer({ darkMode }) {
             {navLinks.map((link) => (
               <a
                 key={link.href}
-                href={link.href}
-                onClick={(e) => { e.preventDefault(); scrollToSelector(link.href) }}
+                href={pathname === '/' ? link.href : `/${link.href}`}
+                onClick={(e) => { e.preventDefault(); go(link.href) }}
                 className={`text-sm font-heading font-medium transition-colors hover:text-accent ${textColor}`}
               >
                 {link.label}
               </a>
+            ))}
+            {pageLinks.map((l) => (
+              <Link key={l.to} to={l.to} className={`text-sm font-heading font-semibold transition-colors hover:text-accentAlt text-white`}>
+                {l.label}
+              </Link>
             ))}
           </div>
         </div>

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Content Manager</title>
+    <!-- absolute path, so it also works at /admin (without the trailing slash) -->
+    <link href="/admin/config.yml" type="text/yaml; charset=utf-8" rel="cms-config-url" />
+  </head>
+  <body>
+    <!-- Decap CMS (formerly Netlify CMS). Config: /admin/config.yml -->
+    <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+    <!-- Netlify Identity widget: only needed if you switch the backend to git-gateway (see CMS-SETUP.md) -->
+    <!-- <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script> -->
+  </body>
+</html>

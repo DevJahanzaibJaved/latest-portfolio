@@ -8,6 +8,11 @@ export const setLenis = (instance) => {
 export const stopScroll = () => lenis?.stop()
 export const startScroll = () => lenis?.start()
 
+export function scrollToTop() {
+  if (lenis) lenis.scrollTo(0, { immediate: true })
+  else window.scrollTo(0, 0)
+}
+
 export function scrollToSelector(selector, offset = -72) {
   const el = document.querySelector(selector)
   if (!el) return

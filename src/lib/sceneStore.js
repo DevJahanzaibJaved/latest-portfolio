@@ -43,6 +43,12 @@ export function startTracking() {
   const els = SECTION_ORDER.map((id) => [id, document.querySelector(`[data-scene-id="${id}"]`)]).filter(([, el]) => el)
   let raf
 
+  // pages without scene sections (services, blog, 404) get a calm, centred backdrop
+  if (els.length === 0 && store.active !== 'proof') {
+    store.active = 'proof'
+    listeners.forEach((fn) => fn('proof'))
+  }
+
   const tick = () => {
     const mid = window.innerHeight * 0.5
     let active = store.active

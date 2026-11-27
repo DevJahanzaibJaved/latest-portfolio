@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { FiMenu, FiX } from 'react-icons/fi'
 import { scrollToSelector } from '../lib/scroll'
@@ -13,6 +14,11 @@ const navLinks = [
   { label: 'About', href: '#about' },
 ]
 
+const pageLinks = [
+  { label: 'Services', to: '/services' },
+  { label: 'Blog', to: '/blog' },
+]
+
 export default function Navbar() {
   const darkMode = true
   const [scrolled, setScrolled] = useState(false)
@@ -24,9 +30,17 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handler)
   }, [])
 
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const onHome = pathname === '/'
+
+  useEffect(() => setMobileOpen(false), [pathname])
+
+  // on the homepage: smooth-scroll to the section; elsewhere: go home, then scroll (handled by the layout)
   const handleNav = (href) => {
     setMobileOpen(false)
-    scrollToSelector(href)
+    if (onHome) scrollToSelector(href)
+    else navigate(`/${href}`)
   }
 
   return (
@@ -43,20 +57,16 @@ export default function Navbar() {
       >
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
           {/* Logo */}
-          <a
-            href="#hero"
-            onClick={(e) => { e.preventDefault(); handleNav('#hero') }}
-            aria-label="Jahanzaib Javed — home"
-          >
-            <Logo showTagline nameClassName="hidden sm:block" taglineClassName="hidden lg:block" />
-          </a>
+          <Link to="/" onClick={() => onHome && scrollToSelector('#hero')} aria-label="Jahanzaib Javed, home">
+            <Logo showTagline nameClassName="hidden sm:block" taglineClassName="hidden xl:block" />
+          </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden lg:flex items-center gap-5 xl:gap-8">
             {navLinks.map((link) => (
               <a
                 key={link.href}
-                href={link.href}
+                href={onHome ? link.href : `/${link.href}`}
                 onClick={(e) => { e.preventDefault(); handleNav(link.href) }}
                 className={`text-sm font-heading font-medium transition-colors duration-200 hover:text-accent ${
                   darkMode ? 'text-textSecondary' : 'text-gray-600'
@@ -64,6 +74,18 @@ export default function Navbar() {
               >
                 {link.label}
               </a>
+            ))}
+            <span className="h-4 w-px bg-white/15" aria-hidden="true" />
+            {pageLinks.map((l) => (
+              <NavLink
+                key={l.to}
+                to={l.to}
+                className={({ isActive }) =>
+                  `text-sm font-heading font-semibold transition-colors duration-200 hover:text-accentAlt ${isActive ? 'text-accentAlt' : 'text-white'}`
+                }
+              >
+                {l.label}
+              </NavLink>
             ))}
           </div>
 
@@ -73,7 +95,8 @@ export default function Navbar() {
             {/* Mobile menu toggle */}
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
-              className={`md:hidden p-2 rounded-lg transition-all ${
+              aria-label="Menu"
+              className={`lg:hidden p-2 rounded-lg transition-all ${
                 darkMode ? 'text-textSecondary hover:text-white' : 'text-gray-600'
               }`}
             >
@@ -98,10 +121,15 @@ export default function Navbar() {
             }`}
           >
             <div className="max-w-7xl mx-auto px-6 py-6 flex flex-col gap-4">
+              {pageLinks.map((l) => (
+                <Link key={l.to} to={l.to} className="text-base font-heading font-semibold py-2 border-b border-white/5 text-white hover:text-accentAlt transition-colors">
+                  {l.label}
+                </Link>
+              ))}
               {navLinks.map((link) => (
                 <a
                   key={link.href}
-                  href={link.href}
+                  href={onHome ? link.href : `/${link.href}`}
                   onClick={(e) => { e.preventDefault(); handleNav(link.href) }}
                   className={`text-base font-heading font-medium py-2 border-b transition-colors ${
                     darkMode
